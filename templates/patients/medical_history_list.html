@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>
+        <i class="fas fa-history me-2"></i>Medical History - {{ patient.user.get_full_name }}
+    </h2>
+    {% if user.role == 'admin' or user.role == 'doctor' or user.role == 'nurse' %}
+    <a href="{% url 'patients:medical_history_create' patient.pk %}" class="btn btn-primary">
+        <i class="fas fa-plus me-2"></i> Add Medical History
+    </a>
+    {% endif %}
+</div>
+
+<div class="card-modern">
+    <div class="card-body">
+        {% if medical_histories %}
+        <div class="table-responsive">
+            <table class="table table-modern">
+                <thead>
+                    <tr>
+                        <th>Condition</th>
+                        <th>Diagnosis Date</th>
+                        <th>Severity</th>
+                        <th>Description</th>
+                        <th>Added By</th>
+                        <th>Date Added</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for history in medical_histories %}
+                    <tr>
+                        <td>{{ history.condition }}</td>
+                        <td>{{ history.diagnosis_date|date:"M j, Y" }}</td>
+                        <td>
+                            <span class="badge 
+                                {% if history.severity == 'high' %}bg-danger
+                                {% elif history.severity == 'medium' %}bg-warning
+                                {% else %}bg-info{% endif %}">
+                                {{ history.severity|title }}
+                            </span>
+                        </td>
+                        <td>{{ history.description }}</td>
+                        <td>{{ history.created_by.get_full_name }}</td>
+                        <td>{{ history.created_at|date:"M j, Y" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-4">
+            <i class="fas fa-history fa-3x text-muted mb-3"></i>
+            <p class="text-muted">No medical history recorded for this patient.</p>
+            {% if user.role == 'admin' or user.role == 'doctor' or user.role == 'nurse' %}
+            <a href="{% url 'patients:medical_history_create' patient.pk %}" class="btn btn-primary">
+                <i class="fas fa-plus me-2"></i>Add Medical History
+            </a>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <div class="mt-4">
+            <a href="{% url 'patients:patient_detail' patient.pk %}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left me-2"></i> Back to Patient Details
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

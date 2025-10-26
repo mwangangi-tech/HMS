@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-4">
+        <div class="card-modern">
+            <div class="card-body text-center">
+                {% if doctor.user.profile_picture %}
+                <img src="{{ doctor.user.profile_picture.url }}" alt="Profile" class="rounded-circle mb-3" style="width: 150px; height: 150px; object-fit: cover;">
+                {% else %}
+                <div class="bg-secondary rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 150px; height: 150px;">
+                    <i class="fas fa-user-md fa-3x text-light"></i>
+                </div>
+                {% endif %}
+                <h4>Dr. {{ doctor.user.get_full_name }}</h4>
+                <p class="text-muted">{{ doctor.get_specialization_display }}</p>
+                <span class="badge {% if doctor.is_available %}bg-success{% else %}bg-danger{% endif %} fs-6">
+                    {% if doctor.is_available %}Available{% else %}Not Available{% endif %}
+                </span>
+            </div>
+        </div>
+
+        <div class="card-modern mt-4">
+            <div class="card-header-modern">
+                <h6 class="card-title mb-0">Contact Information</h6>
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tr>
+                        <th>Email:</th>
+                        <td>{{ doctor.user.email }}</td>
+                    </tr>
+                    <tr>
+                        <th>Phone:</th>
+                        <td>{{ doctor.user.phone|default:"Not provided" }}</td>
+                    </tr>
+                    <tr>
+                        <th>License No:</th>
+                        <td>{{ doctor.license_number }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="card-modern">
+            <div class="card-header-modern">
+                <h4 class="card-title mb-0">Professional Information</h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <table class="table table-borderless">
+                            <tr>
+                                <th width="40%">Specialization:</th>
+                                <td>{{ doctor.get_specialization_display }}</td>
+                            </tr>
+                            <tr>
+                                <th>Experience:</th>
+                                <td>{{ doctor.years_of_experience }} years</td>
+                            </tr>
+                            <tr>
+                                <th>Consultation Fee:</th>
+                                <td>${{ doctor.consultation_fee }}</td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <table class="table table-borderless">
+                            <tr>
+                                <th width="40%">Qualifications:</th>
+                                <td>{{ doctor.qualification|linebreaks }}</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <h5 class="border-bottom pb-2">Schedule</h5>
+                    {% if doctor.schedules.all %}
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Day</th>
+                                    <th>Start Time</th>
+                                    <th>End Time</th>
+                                    <th>Max Patients</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for schedule in doctor.schedules.all %}
+                                <tr>
+                                    <td>{{ schedule.get_day_display }}</td>
+                                    <td>{{ schedule.start_time|time:"g:i A" }}</td>
+                                    <td>{{ schedule.end_time|time:"g:i A" }}</td>
+                                    <td>{{ schedule.max_patients }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-muted">No schedule information available.</p>
+                    {% endif %}
+                </div>
+
+                <div class="mt-4">
+                    <a href="{% url 'doctors:doctor_list' %}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left me-2"></i> Back to List
+                    </a>
+                    {% if user.role == 'admin' %}
+                    <a href="{% url 'doctors:doctor_edit' doctor.pk %}" class="btn btn-warning">
+                        <i class="fas fa-edit me-2"></i> Edit Doctor
+                    </a>
+                    <a href="{% url 'doctors:doctor_delete' doctor.pk %}" class="btn btn-danger">
+                        <i class="fas fa-trash me-2"></i> Delete Doctor
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

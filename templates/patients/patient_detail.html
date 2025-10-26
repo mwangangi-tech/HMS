@@ -1,0 +1,274 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-4">
+        <!-- Patient Profile Card -->
+        <div class="card-modern">
+            <div class="card-body text-center">
+                {% if patient.user.profile_picture %}
+                <img src="{{ patient.user.profile_picture.url }}" alt="Profile" class="rounded-circle mb-3" style="width: 150px; height: 150px; object-fit: cover;">
+                {% else %}
+                <div class="bg-secondary rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 150px; height: 150px;">
+                    <i class="fas fa-user-injured fa-3x text-light"></i>
+                </div>
+                {% endif %}
+                <h4>{{ patient.user.get_full_name }}</h4>
+                <p class="text-muted">Patient</p>
+                <div class="d-flex justify-content-center gap-2 mb-3">
+                    <span class="badge bg-primary">{{ patient.blood_group }}</span>
+                    <span class="badge bg-info">
+                        {% if patient.height and patient.weight %}
+                        BMI: {{ patient.weight|floatformat:1 }}
+                        {% else %}
+                        No BMI data
+                        {% endif %}
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contact Information -->
+        <div class="card-modern mt-4">
+            <div class="card-header-modern">
+                <h6 class="card-title mb-0">Contact Information</h6>
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tr>
+                        <th width="40%">Email:</th>
+                        <td>{{ patient.user.email }}</td>
+                    </tr>
+                    <tr>
+                        <th>Phone:</th>
+                        <td>{{ patient.user.phone|default:"Not provided" }}</td>
+                    </tr>
+                    <tr>
+                        <th>Address:</th>
+                        <td>{{ patient.user.address|default:"Not provided"|linebreaks }}</td>
+                    </tr>
+                    <tr>
+                        <th>Date of Birth:</th>
+                        <td>{{ patient.user.date_of_birth|default:"Not provided" }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- Medical Information -->
+        <div class="card-modern mt-4">
+            <div class="card-header-modern">
+                <h6 class="card-title mb-0">Medical Information</h6>
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tr>
+                        <th width="40%">Blood Group:</th>
+                        <td>{{ patient.blood_group }}</td>
+                    </tr>
+                    <tr>
+                        <th>Height:</th>
+                        <td>{{ patient.height|default:"Not provided" }} cm</td>
+                    </tr>
+                    <tr>
+                        <th>Weight:</th>
+                        <td>{{ patient.weight|default:"Not provided" }} kg</td>
+                    </tr>
+                    <tr>
+                        <th>Emergency Contact:</th>
+                        <td>{{ patient.emergency_contact|default:"Not provided" }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <!-- Quick Stats -->
+        <div class="row">
+            <div class="col-md-4">
+                <div class="stats-card">
+                    <div class="stats-icon">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                    <div class="stats-number">{{ appointment_count|default:"0" }}</div>
+                    <div class="stats-label">Total Appointments</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stats-card">
+                    <div class="stats-icon">
+                        <i class="fas fa-prescription"></i>
+                    </div>
+                    <div class="stats-number">{{ prescription_count|default:"0" }}</div>
+                    <div class="stats-label">Prescriptions</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stats-card">
+                    <div class="stats-icon">
+                        <i class="fas fa-file-invoice"></i>
+                    </div>
+                    <div class="stats-number">{{ invoice_count|default:"0" }}</div>
+                    <div class="stats-label">Invoices</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Medical History -->
+        <div class="card-modern mt-4">
+            <div class="card-header-modern d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-history me-2"></i>Medical History
+                </h5>
+                {% if user.role == 'admin' or user.role == 'doctor' or user.role == 'nurse' %}
+                <a href="{% url 'patients:medical_history_create' patient.pk %}" class="btn btn-primary btn-sm">
+                    <i class="fas fa-plus me-1"></i> Add History
+                </a>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                {% if patient.medical_histories.all %}
+                <div class="table-responsive">
+                    <table class="table table-modern">
+                        <thead>
+                            <tr>
+                                <th>Condition</th>
+                                <th>Diagnosis Date</th>
+                                <th>Severity</th>
+                                <th>Description</th>
+                                <th>Added By</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for history in patient.medical_histories.all %}
+                            <tr>
+                                <td>{{ history.condition }}</td>
+                                <td>{{ history.diagnosis_date|date:"M j, Y" }}</td>
+                                <td>
+                                    <span class="badge 
+                                        {% if history.severity == 'high' %}bg-danger
+                                        {% elif history.severity == 'medium' %}bg-warning
+                                        {% else %}bg-info{% endif %}">
+                                        {{ history.severity|title }}
+                                    </span>
+                                </td>
+                                <td>{{ history.description|truncatewords:10 }}</td>
+                                <td>{{ history.created_by.get_full_name }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="fas fa-history fa-3x text-muted mb-3"></i>
+                    <p class="text-muted">No medical history recorded.</p>
+                    {% if user.role == 'admin' or user.role == 'doctor' or user.role == 'nurse' %}
+                    <a href="{% url 'patients:medical_history_create' patient.pk %}" class="btn btn-primary">
+                        <i class="fas fa-plus me-2"></i>Add Medical History
+                    </a>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Allergies -->
+        <div class="card-modern mt-4">
+            <div class="card-header-modern d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-allergies me-2"></i>Allergies
+                </h5>
+                {% if user.role == 'admin' or user.role == 'doctor' or user.role == 'nurse' %}
+                <a href="#" class="btn btn-primary btn-sm">
+                    <i class="fas fa-plus me-1"></i> Add Allergy
+                </a>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                {% if patient.allergies.all %}
+                <div class="table-responsive">
+                    <table class="table table-modern">
+                        <thead>
+                            <tr>
+                                <th>Allergen</th>
+                                <th>Severity</th>
+                                <th>Reaction</th>
+                                <th>Diagnosed Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for allergy in patient.allergies.all %}
+                            <tr>
+                                <td>{{ allergy.allergen }}</td>
+                                <td>
+                                    <span class="badge 
+                                        {% if allergy.severity == 'severe' %}bg-danger
+                                        {% elif allergy.severity == 'moderate' %}bg-warning
+                                        {% else %}bg-info{% endif %}">
+                                        {{ allergy.severity|title }}
+                                    </span>
+                                </td>
+                                <td>{{ allergy.reaction|truncatewords:8 }}</td>
+                                <td>{{ allergy.diagnosed_date|date:"M j, Y" }}</td>
+                                <td>
+                                    {% if user.role == 'admin' or user.role == 'doctor' or user.role == 'nurse' %}
+                                    <a href="{% url 'patients:allergy_delete' allergy.pk %}" class="btn btn-sm btn-danger">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="fas fa-allergies fa-3x text-muted mb-3"></i>
+                    <p class="text-muted">No allergies recorded.</p>
+                    {% if user.role == 'admin' or user.role == 'doctor' or user.role == 'nurse' %}
+                    <a href="#" class="btn btn-primary">
+                        <i class="fas fa-plus me-2"></i>Add Allergy
+                    </a>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="card-modern mt-4">
+            <div class="card-body">
+                <div class="d-flex gap-2 flex-wrap">
+                    <a href="{% url 'patients:patient_list' %}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left me-2"></i> Back to List
+                    </a>
+                    {% if user.role == 'admin' or user.role == 'receptionist' %}
+                    <a href="{% url 'patients:patient_edit' patient.pk %}" class="btn btn-warning">
+                        <i class="fas fa-edit me-2"></i> Edit Patient
+                    </a>
+                    {% endif %}
+                    {% if user.role == 'admin' %}
+                    <a href="{% url 'patients:patient_delete' patient.pk %}" class="btn btn-danger">
+                        <i class="fas fa-trash me-2"></i> Delete Patient
+                    </a>
+                    {% endif %}
+                    {% if user.role == 'admin' or user.role == 'receptionist' %}
+                    <a href="{% url 'appointments:appointment_create' %}?patient={{ patient.pk }}" class="btn btn-primary">
+                        <i class="fas fa-calendar-plus me-2"></i> New Appointment
+                    </a>
+                    {% endif %}
+                    {% if user.role == 'admin' or user.role == 'doctor' %}
+                    <a href="{% url 'medical_records:prescription_create' %}?patient={{ patient.pk }}" class="btn btn-success">
+                        <i class="fas fa-prescription me-2"></i> New Prescription
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

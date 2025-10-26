@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+
+{% block content %}
+{% if user.role == 'admin' %}
+    {% include 'dashboard/admin_dashboard.html' %}
+{% elif user.role == 'doctor' %}
+    {% include 'dashboard/doctor_dashboard.html' %}
+{% elif user.role == 'nurse' %}
+    {% include 'dashboard/nurse_dashboard.html' %}
+{% elif user.role == 'receptionist' %}
+    {% include 'dashboard/receptionist_dashboard.html' %}
+{% elif user.role == 'patient' %}
+    {% include 'dashboard/patient_dashboard.html' %}
+{% else %}
+    {% include 'dashboard/default_dashboard.html' %}
+{% endif %}
+{% endblock %}

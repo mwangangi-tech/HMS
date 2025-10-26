@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>
+        <i class="fas fa-file-medical me-2"></i>Test Results
+    </h2>
+    {% if user.role == 'admin' or user.role == 'doctor' or user.role == 'nurse' %}
+    <a href="{% url 'medical_records:testresult_create' %}" class="btn btn-primary">
+        <i class="fas fa-plus me-2"></i> New Test Result
+    </a>
+    {% endif %}
+</div>
+
+<div class="card-modern">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-modern">
+                <thead>
+                    <tr>
+                        <th>Patient</th>
+                        <th>Test Type</th>
+                        <th>Test Name</th>
+                        <th>Result Date</th>
+                        <th>Doctor</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for testresult in testresults %}
+                    <tr>
+                        <td>{{ testresult.patient.user.get_full_name }}</td>
+                        <td>{{ testresult.get_test_type_display }}</td>
+                        <td>{{ testresult.test_name }}</td>
+                        <td>{{ testresult.result_date|date:"M j, Y" }}</td>
+                        <td>Dr. {{ testresult.doctor.user.get_full_name }}</td>
+                        <td>
+                            <a href="#" class="btn btn-sm btn-info">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                            {% if user.role == 'admin' or user.role == 'doctor' %}
+                            <a href="#" class="btn btn-sm btn-warning">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-4">
+                            <i class="fas fa-file-medical fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">No test results found.</p>
+                            {% if user.role == 'admin' or user.role == 'doctor' or user.role == 'nurse' %}
+                            <a href="{% url 'medical_records:testresult_create' %}" class="btn btn-primary">
+                                <i class="fas fa-plus me-2"></i>Add First Test Result
+                            </a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

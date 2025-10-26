@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card-modern">
+            <div class="card-header-modern">
+                <h4 class="card-title mb-0">
+                    <i class="fas fa-user-md me-2"></i>
+                    {% if object %}Edit Doctor{% else %}Add New Doctor{% endif %}
+                </h4>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    {{ form|crispy }}
+                    <div class="mt-4">
+                        <button type="submit" class="btn btn-primary btn-modern">
+                            <i class="fas fa-save me-2"></i>
+                            {% if object %}Update Doctor{% else %}Create Doctor{% endif %}
+                        </button>
+                        <a href="{% url 'doctors:doctor_list' %}" class="btn btn-secondary btn-modern">
+                            <i class="fas fa-times me-2"></i> Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

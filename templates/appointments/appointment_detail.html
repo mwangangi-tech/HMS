@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card-modern">
+            <div class="card-header-modern d-flex justify-content-between align-items-center">
+                <h4 class="card-title mb-0">
+                    <i class="fas fa-calendar-check me-2"></i>Appointment Details
+                </h4>
+                <div>
+                    <span class="badge 
+                        {% if appointment.status == 'confirmed' %}bg-success
+                        {% elif appointment.status == 'pending' %}bg-warning
+                        {% elif appointment.status == 'completed' %}bg-info
+                        {% else %}bg-danger{% endif %} fs-6">
+                        {{ appointment.status|title }}
+                    </span>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h5 class="border-bottom pb-2">Appointment Information</h5>
+                        <table class="table table-borderless">
+                            <tr>
+                                <th width="40%">Date:</th>
+                                <td>{{ appointment.appointment_date|date:"F j, Y" }}</td>
+                            </tr>
+                            <tr>
+                                <th>Time:</th>
+                                <td>{{ appointment.appointment_time|time:"g:i A" }}</td>
+                            </tr>
+                            <tr>
+                                <th>Duration:</th>
+                                <td>{{ appointment.duration }} minutes</td>
+                            </tr>
+                            <tr>
+                                <th>Created By:</th>
+                                <td>{{ appointment.created_by.get_full_name }}</td>
+                            </tr>
+                            <tr>
+                                <th>Created On:</th>
+                                <td>{{ appointment.created_at|date:"M j, Y g:i A" }}</td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <h5 class="border-bottom pb-2">People Involved</h5>
+                        <table class="table table-borderless">
+                            <tr>
+                                <th width="40%">Patient:</th>
+                                <td>{{ appointment.patient.user.get_full_name }}</td>
+                            </tr>
+                            <tr>
+                                <th>Doctor:</th>
+                                <td>Dr. {{ appointment.doctor.user.get_full_name }}</td>
+                            </tr>
+                            <tr>
+                                <th>Specialization:</th>
+                                <td>{{ appointment.doctor.specialization|title }}</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <h5 class="border-bottom pb-2">Medical Information</h5>
+                        <div class="mb-3">
+                            <strong>Reason for Visit:</strong>
+                            <p class="mt-1">{{ appointment.reason }}</p>
+                        </div>
+                        {% if appointment.symptoms %}
+                        <div class="mb-3">
+                            <strong>Symptoms:</strong>
+                            <p class="mt-1">{{ appointment.symptoms }}</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <a href="{% url 'appointments:appointment_list' %}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left me-2"></i> Back to List
+                    </a>
+                    {% if user.role == 'admin' or user.role == 'receptionist' or user.role == 'doctor' %}
+                    <a href="{% url 'appointments:appointment_edit' appointment.pk %}" class="btn btn-warning">
+                        <i class="fas fa-edit me-2"></i> Edit Appointment
+                    </a>
+                    {% endif %}
+                    {% if user.role == 'admin' or user.role == 'receptionist' %}
+                    <a href="{% url 'appointments:appointment_delete' appointment.pk %}" class="btn btn-danger">
+                        <i class="fas fa-trash me-2"></i> Delete Appointment
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

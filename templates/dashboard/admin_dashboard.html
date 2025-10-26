@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="fw-bold">
+                    <i class="fas fa-cogs me-2"></i>Admin Dashboard
+                </h2>
+                <p class="text-muted mb-0">System Overview & Management</p>
+            </div>
+            <div class="text-end">
+                <small class="text-muted">{{ current_time|date:"M j, Y g:i A" }}</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Admin Statistics -->
+<div class="dashboard-grid">
+    <div class="stats-card">
+        <div class="stats-icon">
+            <i class="fas fa-user-injured"></i>
+        </div>
+        <div class="stats-number">{{ total_patients|default:"0" }}</div>
+        <div class="stats-label">Total Patients</div>
+    </div>
+
+    <div class="stats-card">
+        <div class="stats-icon">
+            <i class="fas fa-user-md"></i>
+        </div>
+        <div class="stats-number">{{ total_doctors|default:"0" }}</div>
+        <div class="stats-label">Medical Staff</div>
+    </div>
+
+    <div class="stats-card">
+        <div class="stats-icon">
+            <i class="fas fa-calendar-check"></i>
+        </div>
+        <div class="stats-number">{{ today_appointments|default:"0" }}</div>
+        <div class="stats-label">Today's Appointments</div>
+    </div>
+
+    <div class="stats-card">
+        <div class="stats-icon">
+            <i class="fas fa-dollar-sign"></i>
+        </div>
+        <div class="stats-number">${{ total_revenue|default:"0" }}</div>
+        <div class="stats-label">Total Revenue</div>
+    </div>
+</div>
+
+<!-- Quick Actions for Admin -->
+<div class="card-modern mt-4">
+    <div class="card-header-modern">
+        <i class="fas fa-bolt me-2"></i>Quick Actions
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-3 col-6 mb-3">
+                <a href="{% url 'patients:patient_create' %}" class="btn btn-primary btn-modern w-100">
+                    <i class="fas fa-user-plus me-2"></i>Add Patient
+                </a>
+            </div>
+            <div class="col-md-3 col-6 mb-3">
+                <a href="{% url 'accounts:register' %}" class="btn btn-success btn-modern w-100">
+                    <i class="fas fa-user-plus me-2"></i>Add Staff
+                </a>
+            </div>
+            <div class="col-md-3 col-6 mb-3">
+                <a href="{% url 'billing:invoice_create' %}" class="btn btn-warning btn-modern w-100">
+                    <i class="fas fa-file-invoice me-2"></i>Create Invoice
+                </a>
+            </div>
+            <div class="col-md-3 col-6 mb-3">
+                <a href="/admin/" class="btn btn-danger btn-modern w-100">
+                    <i class="fas fa-cog me-2"></i>Admin Panel
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- System Overview -->
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card-modern">
+            <div class="card-header-modern">
+                <i class="fas fa-chart-line me-2"></i>Recent Activity
+            </div>
+            <div class="card-body">
+                <p class="text-muted">System monitoring and recent activities will be displayed here.</p>
+                <!-- Add recent activity feed -->
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card-modern">
+            <div class="card-header-modern">
+                <i class="fas fa-exclamation-triangle me-2"></i>Alerts
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-circle me-2"></i>
+                    <strong>{{ pending_appointments|default:"0" }}</strong> pending appointments need approval
+                </div>
+                <div class="alert alert-info">
+                    <i class="fas fa-file-invoice me-2"></i>
+                    <strong>{{ pending_invoices|default:"0" }}</strong> invoices pending payment
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
